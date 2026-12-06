@@ -26,6 +26,7 @@ import { createStoreFromDi } from "./main/di";
 import { appActions } from "./main/redux/actions";
 import { LcpCrlCache } from "./main/services/lcpCrlCache";
 import { initSessions as initSessionsNoHTTP } from "./main/streamer/streamerNoHttp";
+import "./main/tts/kokoro"; // registers ipcMain handler for Kokoro TTS
 
 // isURL() excludes the file: and data: URL protocols; the compile-time TLD policy decides whether localhost / non-TLD hosts are accepted (note that ftp: is accepted)
 // import isURL from "validator/lib/isURL";

@@ -100,6 +100,7 @@ import { ReaderMenu } from "./ReaderMenu/ReaderMenu";
 // @__ts-ignore TS1479
 import type { ReadiumSpeechVoice } from "@readium/speech";
 import { WebSpeechVoiceManager } from "@readium/speech";
+import { isKokoroVoiceURI, kokoroReadiumVoices } from "./kokoroVoices";
 
 const debug = debug_("readium-desktop:renderer:reader:components:ReaderHeader");
 
@@ -1478,7 +1479,10 @@ export class ReaderHeader extends React.Component<IProps, IState> {
 
     private convertToSpeechSynthesisVoices(manager: WebSpeechVoiceManager, voices: ReadiumSpeechVoice[]): SpeechSynthesisVoice[] {
         return voices
-            .map((voice) => manager.convertToSpeechSynthesisVoice(voice))
+            .map((voice) => isKokoroVoiceURI(voice.voiceURI)
+                // Kokoro is not a browser voice: pass a SpeechSynthesisVoice-shaped record through as-is
+                ? ({ voiceURI: voice.voiceURI, name: voice.name, lang: voice.language, localService: true, default: false } as unknown as SpeechSynthesisVoice)
+                : manager.convertToSpeechSynthesisVoice(voice))
             .filter((voice): voice is SpeechSynthesisVoice => !!voice);
     }
 
@@ -1499,7 +1503,7 @@ export class ReaderHeader extends React.Component<IProps, IState> {
 
     private async setVoices() {
         const manager = await this.getWebSpeechVoiceManager();
-        const voices = manager.getVoices(TTS_VOICE_FILTER_OPTIONS);
+        const voices = [...manager.getVoices(TTS_VOICE_FILTER_OPTIONS), ...kokoroReadiumVoices()];
         const sortedVoices = await manager.sortVoicesByLanguages(this.getPreferredPublicationLanguages(), voices);
 
         const languages = manager.getLanguages(this.props.locale, undefined, sortedVoices);

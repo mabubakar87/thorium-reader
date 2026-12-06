@@ -35,6 +35,7 @@ import { createHighlights, destroyHighlight, ENABLE_CSS_HIGHLIGHTS, HIGHLIGHT_GR
 import { isRTL, clearImageZoomOutlineDebounced } from "./readium-css";
 
 import { ReadiumElectronWebviewWindow } from "./state";
+import { speechApi } from "./kokoro-speech";
 
 // import { uniqueCssSelector } from "../common/cssselector2-3";
 // import { convertRange } from "./selection";
@@ -211,7 +212,7 @@ export function ttsPause(doNotReset = false) {
     highlights(false);
 
     // can actually be in paused state!
-    if (win.speechSynthesis.speaking) {
+    if (speechApi.speaking) {
         // if (win.speechSynthesis.paused) {
         //     console.log("resume");
         //     win.speechSynthesis.resume();
@@ -225,9 +226,9 @@ export function ttsPause(doNotReset = false) {
             (_dialogState.ttsUtterance as any).r2_cancel = true;
         }
         setTimeout(() => {
-            win.speechSynthesis.cancel();
+            speechApi.cancel();
         }, 0);
-    } else if (win.speechSynthesis.pending) {
+    } else if (speechApi.pending) {
         // we only queue a single utterance, so this isn't really needed.
 
         if (_dialogState && _dialogState.ttsUtterance) {
@@ -235,7 +236,7 @@ export function ttsPause(doNotReset = false) {
             (_dialogState.ttsUtterance as any).r2_cancel = true;
         }
         setTimeout(() => {
-            win.speechSynthesis.cancel();
+            speechApi.cancel();
         }, 0);
     }
 
@@ -340,7 +341,7 @@ export function ttsResume() {
 
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (_dialogState.ttsUtterance as any).r2_cancel = false;
-                win.speechSynthesis.speak(_dialogState.ttsUtterance);
+                speechApi.speak(_dialogState.ttsUtterance);
             }
         }, 0);
 
@@ -376,7 +377,7 @@ export function isTtsPlaying() {
 
 export function isTtsActive() {
     if (_dialogState && (_dialogState.hasAttribute("open") || _dialogState.open) &&
-        (win.speechSynthesis.speaking || win.speechSynthesis.pending)) {
+        (speechApi.speaking || speechApi.pending)) {
         return true;
     }
     return false;
@@ -1715,7 +1716,7 @@ export function ttsPlayQueueIndex(ttsQueueIndex: number, ttsAndMediaOverlaysManu
         // } else {
         //     win.speechSynthesis.speak(utterance);
         // }
-        win.speechSynthesis.speak(utterance);
+        speechApi.speak(utterance);
     }, 0);
 
     win.document.documentElement.classList.remove(TTS_CLASS_PAUSED, TTS_CLASS_STOPPED);

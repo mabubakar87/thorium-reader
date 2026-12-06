@@ -361,6 +361,30 @@ export const R2_EVENT_TTS_DO_RESUME = "R2_EVENT_TTS_DO_RESUME";
 // in WEBVIEW: ipcRenderer.on()
 export const R2_EVENT_TTS_DO_STOP = "R2_EVENT_TTS_DO_STOP";
 
+// Kokoro neural TTS (local HTTP server). Webview asks host; host asks main (which does the HTTP call).
+// in WEBVIEW: ipcRenderer.sendToHost()
+// in RENDERER: webview.addEventListener("ipc-message")
+export const R2_EVENT_TTS_KOKORO_REQ = "R2_EVENT_TTS_KOKORO_REQ";
+export interface IEventPayload_R2_EVENT_TTS_KOKORO_REQ {
+    reqId: number;
+    text: string;
+    speed: number;
+    voice: string; // Kokoro voice id, e.g. af_heart / bf_emma
+}
+
+// in RENDERER: ipcRenderer.invoke()
+// in MAIN: ipcMain.handle()
+export const R2_EVENT_TTS_KOKORO_SYNTH = "R2_EVENT_TTS_KOKORO_SYNTH";
+
+// in RENDERER: webview.send()
+// in WEBVIEW: ipcRenderer.on()
+export const R2_EVENT_TTS_KOKORO_RES = "R2_EVENT_TTS_KOKORO_RES";
+export interface IEventPayload_R2_EVENT_TTS_KOKORO_RES {
+    reqId: number;
+    wavBase64: string | undefined;
+    error: string | undefined;
+}
+
 // in WEBVIEW: ipcRenderer.sendToHost()
 // in RENDERER: webview.addEventListener("ipc-message")
 export const R2_EVENT_TTS_IS_STOPPED = "R2_EVENT_TTS_IS_STOPPED";
