@@ -280,6 +280,11 @@ export function ttsVoices(voices: SpeechSynthesisVoice[] | null) {
     win.READIUM2.ttsVoices = voices;
 
     if (_dialogState) {
+        // start synthesizing the current sentence with the new voice before the session restarts (see ttsStop/ttsResume below)
+        if (_dialogState.ttsQueueItem) {
+            speechApi.prefetch(getTtsQueueItemRefText(_dialogState.ttsQueueItem));
+        }
+
         const resumableState = _resumableState;
         ttsStop();
         // if (_dialogState.ttsUtterance) {
@@ -1718,6 +1723,14 @@ export function ttsPlayQueueIndex(ttsQueueIndex: number, ttsAndMediaOverlaysManu
         // }
         speechApi.speak(utterance);
     }, 0);
+
+    // hide synthesis latency: start generating the next sentence while this one plays
+    if (_dialogState && _dialogState.ttsQueue) {
+        const nextRef = getTtsQueueItemRef(_dialogState.ttsQueue, ttsQueueIndex + 1);
+        if (nextRef) {
+            speechApi.prefetch(getTtsQueueItemRefText(nextRef));
+        }
+    }
 
     win.document.documentElement.classList.remove(TTS_CLASS_PAUSED, TTS_CLASS_STOPPED);
     win.document.documentElement.classList.add(TTS_CLASS_PLAYING);

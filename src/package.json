@@ -36,6 +36,7 @@
   },
   "homepage": "https://github.com/edrlab/readium-desktop",
   "dependencies": {
+    "kokoro-js": "^1.2.1",
     "yargs": "^18.2.0"
   },
   "devDependencies": {

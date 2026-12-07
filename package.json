@@ -288,7 +288,8 @@
     ],
     "asarUnpack": [
       "**/*.node",
-      "**/lcp.node"
+      "**/lcp.node",
+      "**/node_modules/onnxruntime-node/**"
     ],
     "directories": {
       "buildResources": "resources",
@@ -477,6 +478,7 @@
     "image-size": "^2.2.0",
     "inversify": "^8.3.0",
     "jsdom": "^26.1.0",
+    "kokoro-js": "^1.2.1",
     "lru-cache": "^11.5.4",
     "lunr": "^2.3.9",
     "lunr-languages": "^1.24.0",

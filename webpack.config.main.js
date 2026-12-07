@@ -52,6 +52,10 @@ let externals = {
     "remote-redux-devtools": "remote-redux-devtools",
     electron: "electron",
     yargs: "yargs",
+    // Kokoro neural TTS (main/tts/kokoro.ts): native onnxruntime + ESM packages, loaded at runtime from node_modules
+    "kokoro-js": "kokoro-js",
+    "@huggingface/transformers": "@huggingface/transformers",
+    "onnxruntime-node": "onnxruntime-node",
 };
 const _externalsCache = new Set();
 if (nodeEnv !== "production") {
@@ -154,11 +158,15 @@ let config = Object.assign(
     {
         bail: true,
 
-        entry: "./src/main.ts",
+        entry: {
+            main: "./src/main.ts",
+            // Kokoro synthesis runs in a utilityProcess spawned from main (main/tts/kokoro.ts)
+            "kokoro-worker": "./src/main/tts/kokoro-worker.ts",
+        },
         name: "main",
         mode: nodeEnv,
         output: {
-            filename: "main.js",
+            filename: "[name].js",
             path: path.join(__dirname, "dist"),
 
             // https://github.com/webpack/webpack/issues/1114
