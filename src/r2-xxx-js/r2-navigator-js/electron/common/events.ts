@@ -365,8 +365,16 @@ export const R2_EVENT_TTS_DO_STOP = "R2_EVENT_TTS_DO_STOP";
 // in WEBVIEW: ipcRenderer.sendToHost()
 // in RENDERER: webview.addEventListener("ipc-message")
 export const R2_EVENT_TTS_KOKORO_REQ = "R2_EVENT_TTS_KOKORO_REQ";
+// audio as sent over IPC: 16-bit PCM (mono, little endian) or a complete WAV file
+export interface IKokoroAudio {
+    format: "pcm16" | "wav";
+    sampleRate: number;
+    data: Uint8Array;
+}
+
 export interface IEventPayload_R2_EVENT_TTS_KOKORO_REQ {
     reqId: number;
+    key: string; // unique across webviews, used to cancel the request
     text: string;
     speed: number;
     voice: string; // Kokoro voice id, e.g. af_heart / bf_emma
@@ -376,12 +384,18 @@ export interface IEventPayload_R2_EVENT_TTS_KOKORO_REQ {
 // in MAIN: ipcMain.handle()
 export const R2_EVENT_TTS_KOKORO_SYNTH = "R2_EVENT_TTS_KOKORO_SYNTH";
 
+// cancel requests that are no longer needed (voice/pause/stop): webview -> host -> main (ipcRenderer.send)
+export const R2_EVENT_TTS_KOKORO_CANCEL = "R2_EVENT_TTS_KOKORO_CANCEL";
+export interface IEventPayload_R2_EVENT_TTS_KOKORO_CANCEL {
+    keys: string[];
+}
+
 // in RENDERER: webview.send()
 // in WEBVIEW: ipcRenderer.on()
 export const R2_EVENT_TTS_KOKORO_RES = "R2_EVENT_TTS_KOKORO_RES";
 export interface IEventPayload_R2_EVENT_TTS_KOKORO_RES {
     reqId: number;
-    wavBase64: string | undefined;
+    audio: IKokoroAudio | undefined;
     error: string | undefined;
 }
 

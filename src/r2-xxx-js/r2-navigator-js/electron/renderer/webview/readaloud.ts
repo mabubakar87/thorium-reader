@@ -280,11 +280,7 @@ export function ttsVoices(voices: SpeechSynthesisVoice[] | null) {
     win.READIUM2.ttsVoices = voices;
 
     if (_dialogState) {
-        // start synthesizing the current sentence with the new voice before the session restarts (see ttsStop/ttsResume below)
-        if (_dialogState.ttsQueueItem) {
-            speechApi.prefetch(getTtsQueueItemRefText(_dialogState.ttsQueueItem));
-        }
-
+        // ttsStop cancels pending Kokoro work, so the current sentence is synthesized with the new voice on ttsResume
         const resumableState = _resumableState;
         ttsStop();
         // if (_dialogState.ttsUtterance) {
@@ -347,6 +343,13 @@ export function ttsResume() {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (_dialogState.ttsUtterance as any).r2_cancel = false;
                 speechApi.speak(_dialogState.ttsUtterance);
+                // pause cancelled the prefetch of the next sentence: request it again
+                if (_dialogState.ttsQueue && _resumableState) {
+                    const nextRef = getTtsQueueItemRef(_dialogState.ttsQueue, _resumableState.ttsQueueIndex + 1);
+                    if (nextRef) {
+                        speechApi.prefetch(getTtsQueueItemRefText(nextRef));
+                    }
+                }
             }
         }, 0);
 

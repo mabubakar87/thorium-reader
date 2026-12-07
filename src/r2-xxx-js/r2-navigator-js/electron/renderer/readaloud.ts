@@ -9,7 +9,8 @@ import debounce from "debounce";
 import { ipcRenderer } from "electron";
 
 import {
-    IEventPayload_R2_EVENT_TTS_KOKORO_REQ, IEventPayload_R2_EVENT_TTS_KOKORO_RES, R2_EVENT_TTS_KOKORO_REQ,
+    IEventPayload_R2_EVENT_TTS_KOKORO_CANCEL, IEventPayload_R2_EVENT_TTS_KOKORO_REQ,
+    IEventPayload_R2_EVENT_TTS_KOKORO_RES, IKokoroAudio, R2_EVENT_TTS_KOKORO_CANCEL, R2_EVENT_TTS_KOKORO_REQ,
     R2_EVENT_TTS_KOKORO_RES, R2_EVENT_TTS_KOKORO_SYNTH,
     IEventPayload_R2_EVENT_TTS_CLICK_ENABLE, IEventPayload_R2_EVENT_TTS_DO_NEXT_OR_PREVIOUS,
     IEventPayload_R2_EVENT_TTS_DO_PLAY, IEventPayload_R2_EVENT_TTS_OVERLAY_ENABLE,
@@ -138,15 +139,21 @@ export function ttsHandleIpcMessage(
     _eventArgs: any[],
     eventCurrentTarget: IReadiumElectronWebview): boolean {
 
+    if (eventChannel === R2_EVENT_TTS_KOKORO_CANCEL) {
+        const payload = _eventArgs[0] as IEventPayload_R2_EVENT_TTS_KOKORO_CANCEL;
+        ipcRenderer.send(R2_EVENT_TTS_KOKORO_CANCEL, payload.keys);
+        return true;
+    }
+
     if (eventChannel === R2_EVENT_TTS_KOKORO_REQ) {
         // webview -> host -> main (HTTP to Kokoro) -> host -> webview
         const payload = _eventArgs[0] as IEventPayload_R2_EVENT_TTS_KOKORO_REQ;
-        const reply = (wavBase64: string | undefined, error: string | undefined) => {
-            const res: IEventPayload_R2_EVENT_TTS_KOKORO_RES = { reqId: payload.reqId, wavBase64, error };
+        const reply = (audio: IKokoroAudio | undefined, error: string | undefined) => {
+            const res: IEventPayload_R2_EVENT_TTS_KOKORO_RES = { reqId: payload.reqId, audio, error };
             eventCurrentTarget.send(R2_EVENT_TTS_KOKORO_RES, res).then((_v) => { /* noop */ }).catch((_err) => { /* noop */ });
         };
-        ipcRenderer.invoke(R2_EVENT_TTS_KOKORO_SYNTH, payload.text, payload.speed, payload.voice)
-            .then((wavBase64: string) => reply(wavBase64, undefined))
+        ipcRenderer.invoke(R2_EVENT_TTS_KOKORO_SYNTH, payload.text, payload.speed, payload.voice, payload.key)
+            .then((audio: IKokoroAudio) => reply(audio, undefined))
             .catch((err: unknown) => reply(undefined, err instanceof Error ? err.message : String(err)));
         return true;
     }
